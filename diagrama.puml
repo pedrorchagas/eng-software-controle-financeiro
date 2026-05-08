@@ -1,0 +1,114 @@
+@startuml
+title Gerenciar Contas — Diagrama de Atividades (Swimlanes Usuário/Sistema)
+
+|Usuário|
+start
+:Abre o app (usuário logado);
+
+|Sistema|
+:Carrega dados do usuário (contas, despesas por conta,\nregras de divisão/configurações);
+:Exibe Tela Principal (Gerenciar Contas)\n- Lista de contas (nome, descrição, saldo, cor)\n- Ícones: editar / deletar\n- Botão "+" criar conta\n- Campo "Valor recebido"\n- Acesso a "Configurações";
+
+|Usuário|
+:Visualiza lista de contas e saldos;
+
+if ("Usuário toca em '+'?") then (Sim)
+  :Solicita criação de nova conta;
+
+  |Sistema|
+  :Navega para Tela "Criar Conta";
+  :Exibe formulário (Nome, Descrição, Cor);
+
+  |Usuário|
+  :Preenche Nome, Descrição, Cor;
+  :Confirma criação;
+
+  |Sistema|
+  if ("Dados válidos?") then (Sim)
+    :Persiste nova conta;
+    :Atualiza menu principal/lista de contas;
+    :Retorna para Tela Principal (Gerenciar Contas);
+  else (Não)
+    :Exibe erros de validação;
+    |Usuário|
+    :Corrige dados ou cancela;
+    |Sistema|
+    :Permanece/retorna conforme ação do usuário;
+  endif
+
+elseif ("Usuário toca em editar conta?") then (Sim)
+  :Seleciona ícone de edição da conta;
+
+  |Sistema|
+  :Navega para Tela "Editar Conta";
+  :Carrega e exibe dados atuais (Nome, Descrição, Cor);
+
+  |Usuário|
+  :Altera dados;
+  :Confirma edição;
+
+  |Sistema|
+  if ("Dados válidos?") then (Sim)
+    :Atualiza conta;
+    :Recalcula/exibe saldos e informações na tela principal;
+    :Retorna para Tela Principal;
+  else (Não)
+    :Exibe erros de validação;
+  endif
+
+elseif ("Usuário toca em deletar conta?") then (Sim)
+  :Seleciona ícone de deleção;
+
+  |Sistema|
+  :Solicita confirmação de exclusão;
+
+  |Usuário|
+  if ("Confirma exclusão?") then (Sim)
+    |Sistema|
+    :Remove conta (e vínculos/registros conforme regra do sistema);
+    :Atualiza lista/menu principal;
+    :Exibe Tela Principal atualizada;
+  else (Não)
+    |Sistema|
+    :Cancela exclusão e mantém estado atual;
+  endif
+
+elseif ("Usuário informa 'Valor recebido'?") then (Sim)
+  :Digita valor recebido;
+  :Confirma lançamento;
+
+  |Sistema|
+  :Obtém regras de divisão (Configurações do usuário);
+  if ("Regras configuradas?") then (Sim)
+    :Calcula distribuição por conta\n(conforme percentuais/valores definidos);
+    :Cria registro de entrada (valor positivo)\nem cada conta contemplada;
+    :Atualiza saldo total de cada conta;
+    :Atualiza totais e exibição na Tela Principal;
+  else (Não)
+    :Exibe aviso: "Configure a divisão em Configurações";
+    :Oferece navegação para Configurações;
+  endif
+
+elseif ("Usuário acessa 'Configurações'?") then (Sim)
+  :Toca no ícone 'Configurações';
+
+  |Sistema|
+  :Navega para Tela "Configurações";
+  :Exibe opções de regra de divisão do valor recebido;
+
+  |Usuário|
+  :Define/edita regras de divisão;
+  :Salva configurações;
+
+  |Sistema|
+  :Persiste configurações;
+  :Retorna para Tela Principal (Gerenciar Contas);
+  :Exibe tela atualizada;
+
+else (Não)
+  :Continua usando a tela principal;
+endif
+
+|Usuário|
+stop
+@enduml
